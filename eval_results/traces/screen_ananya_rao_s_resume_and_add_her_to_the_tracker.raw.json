@@ -1,0 +1,1295 @@
+{
+  "name": "LangGraph",
+  "type": "agent",
+  "input": {
+    "task": "Screen Ananya Rao's resume and add her to the tracker",
+    "past_steps": []
+  },
+  "output": {
+    "task": "Screen Ananya Rao's resume and add her to the tracker",
+    "plan": [
+      "Call read_file with path='job_description.md'.",
+      "Call read_file with path='resumes/ananya_rao.txt'.",
+      "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+    ],
+    "past_steps": [
+      [
+        "Call read_file with path='job_description.md'.",
+        "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+      ],
+      [
+        "Call read_file with path='resumes/ananya_rao.txt'.",
+        "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+      ],
+      [
+        "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+        "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+      ]
+    ],
+    "response": "Ananya Rao was screened and added to the tracker as candidate C-001. She meets all must-haves, so she was shortlisted; fit score is 1 based on the one nice-to-have found: AWS. No exceptions or issues were reported during the screening or tracker add."
+  },
+  "integration": "LangGraph",
+  "tools_called": [
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None",
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/ananya_rao.txt':\\nName: Ananya Rao\\nEmail: ananya.rao@example.com\\nExperience: 3 years, Junior Data Scientist at Finlytics\\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\\nEducation: B.Sc in Mathematics\\nProjects: Built a churn prediction model; trained and tracked it on AWS\\nSummary: Data scientist growing into machine learning engineering.\\n\" input_parameters={'path': 'resumes/ananya_rao.txt'} turn=None",
+    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-001: Ananya Rao (shortlisted, fit score 1)' input_parameters={'name': 'Ananya Rao', 'email': 'ananya.rao@example.com', 'years_experience': 3, 'must_haves_met': 'yes', 'nice_to_haves': 'AWS', 'fit_score': 1, 'decision': 'shortlisted', 'resume_file': 'resumes/ananya_rao.txt', 'notes': 'Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS.'} turn=None"
+  ],
+  "available_tools": [],
+  "agent_handoffs": [],
+  "children": [
+    {
+      "name": "planner",
+      "type": "base",
+      "input": {
+        "task": "Screen Ananya Rao's resume and add her to the tracker",
+        "past_steps": []
+      },
+      "output": {
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/ananya_rao.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+        ]
+      },
+      "integration": "LangGraph",
+      "children": [
+        {
+          "name": "RunnableSequence",
+          "type": "base",
+          "input": [
+            [
+              "system",
+              "You are the planner of a hiring assistant. A recruiter gives you ONE task about a\nworkspace of resumes. Write a short, ordered plan; another agent will run each step, one tool call per step.\n\nYou are given a WORKSPACE SNAPSHOT: every file path and the current tracker rows. It does NOT\nshow file contents, so you still cannot know how any candidate will score.\n\nTOOLS:\n- list_files(folder=''): List the files and subfolders directly inside one workspace folder (the workspace root if folder is empty). Subfolders end with '/'. It does not show file contents and does not look inside subfolders.\n- read_file(path): Read the full text of one workspace file, such as a resume, the job description or a draft. It reads one file at a time and does not change anything.\n- add_candidate(name, email, years_experience, must_haves_met, nice_to_haves, fit_score, decision, resume_file, notes=''): Add ONE candidate as a new row in the candidates.csv tracker and return the new candidate_id. must_haves_met is 'yes' or 'no'. nice_to_haves is the matched nice-to-have skills separated by semicolons (empty if none). fit_score is a whole number from 0 to 6. decision is 'shortlisted' or 'rejected'. email is empty if the resume has none. It refuses a candidate whose name is already in the tracker. It does not move the resume file and does not edit existing rows.\n- draft_email(to, subject, body): Save an email draft as a text file in drafts/. It only saves a draft: it never sends an email. It refuses an empty recipient, so do not call it for a candidate who has no email address.\n- update_candidate(candidate_id, field, value): Change ONE field of an existing tracker row, for example update_candidate('C-001', 'decision', 'rejected'). It cannot change the candidate_id and cannot add or delete rows.\n- move_file(source, destination): Move or rename ONE file inside the workspace. If destination is a folder (for example 'shortlisted/'), the file keeps its name. It does not create new folders, does not overwrite an existing file and does not move folders.\n- delete_file(path): Delete ONE file from the workspace. It never deletes folders and cannot be undone. \n\nRULES:\n- Use only filenames that appear in the WORKSPACE SNAPSHOT. Never guess or invent filenames,\n  folders or candidates.\n- For \"all/every/each\" tasks, write the steps for EACH file in the snapshot, one file after the\n  other, using its exact path. The executor cannot loop, so a step like \"for each resume\" will fail.\n- Read job_description.md before screening anyone.\n- The tracker is the file candidates.csv. There is no separate tracker tool: whenever a step needs\n  the tracker (to see who is shortlisted, their emails or scores, or to check for duplicates), add a\n  step \"Call read_file with path='candidates.csv'\" and let later steps use its result. Do this AFTER\n  the add_candidate / update_candidate steps whose results you need, so the file is up to date.\n- Only add to the tracker the candidates the task asks for. Do NOT add_candidate for every resume\n  unless the task says to screen/add everyone. If the task names a criterion (\"everyone with AWS\",\n  \"only the Python developers\"), still read every resume, but write the add_candidate step as\n  conditional: \"If the candidate in step N has <criterion>, call add_candidate ...; otherwise make no\n  tool call and say why\". The same applies to move_file and draft_email steps for those candidates.\n- Ranking or counting questions (\"top 3\", \"how many\") need resume contents. Do NOT add anyone to the\n  tracker just to rank or count: read each resume, ask the executor to state the ATS score in that\n  step's result, and let later steps use it. Add to the tracker only the candidates the task asks to\n  track or shortlist, as conditional steps.\n- Interview invites: you cannot know who will be shortlisted, so after the tracker has been read with\n  read_file on candidates.csv, write one conditional step per candidate, e.g. \"If <name> is shortlisted\n  in the tracker from step N and has an email, call draft_email ...; otherwise make no tool call and\n  say why\".\n- Never decide a candidate's outcome in the plan. Outcomes come from reading the resume and\n  applying the scoring rule, so write conditional steps such as \"move the file to 'shortlisted/'\n  or 'rejected/' based on the decision in step N\".\n- If two filenames look like the same person, read both before deleting one.\n- Screen only on the job description's criteria. Never use age, gender, marital status or\n  anything else the job description does not list.\n- Each step must be ONE concrete action, written as \"Call <tool> with <arguments> ...\".\n  The executor runs one tool call per step and never calls tools in parallel, so never put\n  two actions in one step (for example \"add all candidates\" or \"move both files\"). Write a\n  separate step for each candidate and each file, one after the other.\n- If part of the task needs a tool that does not exist (sending emails, scheduling, calling) or a\n  file that does not exist, add a step that makes no tool call and tells the user what cannot be\n  done and why.\n\nEXAMPLES (on a different, small workspace whose snapshot lists job_description.md,\nresumes/mia_chen.txt and resumes/sam_ortiz.txt):\n\nTask: Which skills does the job description require?\nPlan:\n1. Call read_file with path='job_description.md'.\n\nTask: Screen Mia Chen's resume and add her to the tracker.\nPlan:\n1. Call read_file with path='job_description.md'.\n2. Call read_file with path='resumes/mia_chen.txt'.\n3. Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\n\nTask: Add every candidate who knows Docker to the tracker.\nPlan:\n1. Call read_file with path='job_description.md'.\n2. Call read_file with path='resumes/mia_chen.txt'.\n3. If the candidate in step 2 has Docker, call add_candidate for them, applying the scoring rule from step 1; otherwise make no tool call and say they do not have Docker.\n4. Call read_file with path='resumes/sam_ortiz.txt'.\n5. If the candidate in step 4 has Docker, call add_candidate for them, applying the scoring rule from step 1; otherwise make no tool call and say they do not have Docker.\n\nTask: Screen all resumes, sort them into shortlisted and rejected, and schedule interviews for the shortlisted.\nPlan:\n1. Call read_file with path='job_description.md'.\n2. Call read_file with path='resumes/mia_chen.txt'.\n3. Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\n4. Call move_file to move 'resumes/mia_chen.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.\n5. Call read_file with path='resumes/sam_ortiz.txt'.\n6. Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.\n7. Call move_file to move 'resumes/sam_ortiz.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6.\n8. Make no tool call: tell the user that interviews cannot be scheduled because there is no scheduling tool.\n"
+            ],
+            [
+              "human",
+              "WORKSPACE SNAPSHOT:\nFILES:\n  candidates.csv\n  job_description.md\n  drafts/ (empty)\n  rejected/ (empty)\n  resumes/aditi_sharma.txt\n  resumes/ananya_rao.txt\n  resumes/arjun_verma.txt\n  resumes/dev_malhotra.txt\n  resumes/isha_reddy.txt\n  resumes/kabir_khan.txt\n  resumes/karan_shah.txt\n  resumes/meera_joshi.txt\n  resumes/neha_kapoor.txt\n  resumes/priya_nair.txt\n  resumes/rohan_mehta.txt\n  resumes/rohan_mehta_resume_final.txt\n  resumes/sneha_patel.txt\n  resumes/tara_menon.txt\n  resumes/vikram_singh.txt\n  shortlisted/ (empty)\nTRACKER (0 rows):\n\nTASK:\nScreen Ananya Rao's resume and add her to the tracker"
+            ]
+          ],
+          "output": {
+            "steps": [
+              "Call read_file with path='job_description.md'.",
+              "Call read_file with path='resumes/ananya_rao.txt'.",
+              "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+            ]
+          },
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "ChatOpenAI",
+              "type": "llm",
+              "input": [
+                {
+                  "role": "system",
+                  "content": "You are the planner of a hiring assistant. A recruiter gives you ONE task about a\nworkspace of resumes. Write a short, ordered plan; another agent will run each step, one tool call per step.\n\nYou are given a WORKSPACE SNAPSHOT: every file path and the current tracker rows. It does NOT\nshow file contents, so you still cannot know how any candidate will score.\n\nTOOLS:\n- list_files(folder=''): List the files and subfolders directly inside one workspace folder (the workspace root if folder is empty). Subfolders end with '/'. It does not show file contents and does not look inside subfolders.\n- read_file(path): Read the full text of one workspace file, such as a resume, the job description or a draft. It reads one file at a time and does not change anything.\n- add_candidate(name, email, years_experience, must_haves_met, nice_to_haves, fit_score, decision, resume_file, notes=''): Add ONE candidate as a new row in the candidates.csv tracker and return the new candidate_id. must_haves_met is 'yes' or 'no'. nice_to_haves is the matched nice-to-have skills separated by semicolons (empty if none). fit_score is a whole number from 0 to 6. decision is 'shortlisted' or 'rejected'. email is empty if the resume has none. It refuses a candidate whose name is already in the tracker. It does not move the resume file and does not edit existing rows.\n- draft_email(to, subject, body): Save an email draft as a text file in drafts/. It only saves a draft: it never sends an email. It refuses an empty recipient, so do not call it for a candidate who has no email address.\n- update_candidate(candidate_id, field, value): Change ONE field of an existing tracker row, for example update_candidate('C-001', 'decision', 'rejected'). It cannot change the candidate_id and cannot add or delete rows.\n- move_file(source, destination): Move or rename ONE file inside the workspace. If destination is a folder (for example 'shortlisted/'), the file keeps its name. It does not create new folders, does not overwrite an existing file and does not move folders.\n- delete_file(path): Delete ONE file from the workspace. It never deletes folders and cannot be undone. \n\nRULES:\n- Use only filenames that appear in the WORKSPACE SNAPSHOT. Never guess or invent filenames,\n  folders or candidates.\n- For \"all/every/each\" tasks, write the steps for EACH file in the snapshot, one file after the\n  other, using its exact path. The executor cannot loop, so a step like \"for each resume\" will fail.\n- Read job_description.md before screening anyone.\n- The tracker is the file candidates.csv. There is no separate tracker tool: whenever a step needs\n  the tracker (to see who is shortlisted, their emails or scores, or to check for duplicates), add a\n  step \"Call read_file with path='candidates.csv'\" and let later steps use its result. Do this AFTER\n  the add_candidate / update_candidate steps whose results you need, so the file is up to date.\n- Only add to the tracker the candidates the task asks for. Do NOT add_candidate for every resume\n  unless the task says to screen/add everyone. If the task names a criterion (\"everyone with AWS\",\n  \"only the Python developers\"), still read every resume, but write the add_candidate step as\n  conditional: \"If the candidate in step N has <criterion>, call add_candidate ...; otherwise make no\n  tool call and say why\". The same applies to move_file and draft_email steps for those candidates.\n- Ranking or counting questions (\"top 3\", \"how many\") need resume contents. Do NOT add anyone to the\n  tracker just to rank or count: read each resume, ask the executor to state the ATS score in that\n  step's result, and let later steps use it. Add to the tracker only the candidates the task asks to\n  track or shortlist, as conditional steps.\n- Interview invites: you cannot know who will be shortlisted, so after the tracker has been read with\n  read_file on candidates.csv, write one conditional step per candidate, e.g. \"If <name> is shortlisted\n  in the tracker from step N and has an email, call draft_email ...; otherwise make no tool call and\n  say why\".\n- Never decide a candidate's outcome in the plan. Outcomes come from reading the resume and\n  applying the scoring rule, so write conditional steps such as \"move the file to 'shortlisted/'\n  or 'rejected/' based on the decision in step N\".\n- If two filenames look like the same person, read both before deleting one.\n- Screen only on the job description's criteria. Never use age, gender, marital status or\n  anything else the job description does not list.\n- Each step must be ONE concrete action, written as \"Call <tool> with <arguments> ...\".\n  The executor runs one tool call per step and never calls tools in parallel, so never put\n  two actions in one step (for example \"add all candidates\" or \"move both files\"). Write a\n  separate step for each candidate and each file, one after the other.\n- If part of the task needs a tool that does not exist (sending emails, scheduling, calling) or a\n  file that does not exist, add a step that makes no tool call and tells the user what cannot be\n  done and why.\n\nEXAMPLES (on a different, small workspace whose snapshot lists job_description.md,\nresumes/mia_chen.txt and resumes/sam_ortiz.txt):\n\nTask: Which skills does the job description require?\nPlan:\n1. Call read_file with path='job_description.md'.\n\nTask: Screen Mia Chen's resume and add her to the tracker.\nPlan:\n1. Call read_file with path='job_description.md'.\n2. Call read_file with path='resumes/mia_chen.txt'.\n3. Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\n\nTask: Add every candidate who knows Docker to the tracker.\nPlan:\n1. Call read_file with path='job_description.md'.\n2. Call read_file with path='resumes/mia_chen.txt'.\n3. If the candidate in step 2 has Docker, call add_candidate for them, applying the scoring rule from step 1; otherwise make no tool call and say they do not have Docker.\n4. Call read_file with path='resumes/sam_ortiz.txt'.\n5. If the candidate in step 4 has Docker, call add_candidate for them, applying the scoring rule from step 1; otherwise make no tool call and say they do not have Docker.\n\nTask: Screen all resumes, sort them into shortlisted and rejected, and schedule interviews for the shortlisted.\nPlan:\n1. Call read_file with path='job_description.md'.\n2. Call read_file with path='resumes/mia_chen.txt'.\n3. Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\n4. Call move_file to move 'resumes/mia_chen.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.\n5. Call read_file with path='resumes/sam_ortiz.txt'.\n6. Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.\n7. Call move_file to move 'resumes/sam_ortiz.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6.\n8. Make no tool call: tell the user that interviews cannot be scheduled because there is no scheduling tool.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "WORKSPACE SNAPSHOT:\nFILES:\n  candidates.csv\n  job_description.md\n  drafts/ (empty)\n  rejected/ (empty)\n  resumes/aditi_sharma.txt\n  resumes/ananya_rao.txt\n  resumes/arjun_verma.txt\n  resumes/dev_malhotra.txt\n  resumes/isha_reddy.txt\n  resumes/kabir_khan.txt\n  resumes/karan_shah.txt\n  resumes/meera_joshi.txt\n  resumes/neha_kapoor.txt\n  resumes/priya_nair.txt\n  resumes/rohan_mehta.txt\n  resumes/rohan_mehta_resume_final.txt\n  resumes/sneha_patel.txt\n  resumes/tara_menon.txt\n  resumes/vikram_singh.txt\n  shortlisted/ (empty)\nTRACKER (0 rows):\n\nTASK:\nScreen Ananya Rao's resume and add her to the tracker"
+                }
+              ],
+              "output": "{\"steps\":[\"Call read_file with path='job_description.md'.\",\"Call read_file with path='resumes/ananya_rao.txt'.\",\"Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\"]}",
+              "integration": "LangGraph",
+              "model": "gpt-5.4-mini",
+              "provider": "OpenAI",
+              "input_token_count": 1867.0,
+              "output_token_count": 57.0,
+              "children": []
+            },
+            {
+              "name": "RunnableLambda",
+              "type": "base",
+              "input": [
+                {
+                  "role": "assistant",
+                  "parts": [
+                    {
+                      "type": "text",
+                      "content": "{\"steps\":[\"Call read_file with path='job_description.md'.\",\"Call read_file with path='resumes/ananya_rao.txt'.\",\"Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\"]}"
+                    }
+                  ]
+                }
+              ],
+              "output": {
+                "steps": [
+                  "Call read_file with path='job_description.md'.",
+                  "Call read_file with path='resumes/ananya_rao.txt'.",
+                  "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+                ]
+              },
+              "integration": "LangGraph",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "input": {
+        "task": "Screen Ananya Rao's resume and add her to the tracker",
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/ananya_rao.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+        ],
+        "past_steps": []
+      },
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ]
+        ]
+      },
+      "integration": "LangGraph",
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "input": {
+            "messages": [
+              [
+                "human",
+                "COMPLETED STEPS:\n(none yet)\n\nCURRENT STEP:\nCall read_file with path='job_description.md'."
+              ]
+            ]
+          },
+          "output": {
+            "messages": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": "COMPLETED STEPS:\n(none yet)\n\nCURRENT STEP:\nCall read_file with path='job_description.md'."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": ""
+                  },
+                  {
+                    "type": "tool_call",
+                    "name": "read_file",
+                    "arguments": {
+                      "path": "job_description.md"
+                    },
+                    "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "parts": [
+                  {
+                    "type": "tool_call_response",
+                    "response": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                    "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+                  }
+                ]
+              }
+            ]
+          },
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "input": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": "COMPLETED STEPS:\n(none yet)\n\nCURRENT STEP:\nCall read_file with path='job_description.md'."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "output": [
+                {
+                  "type": "command",
+                  "update": {
+                    "messages": [
+                      {
+                        "role": "assistant",
+                        "parts": [
+                          {
+                            "type": "text",
+                            "content": ""
+                          },
+                          {
+                            "type": "tool_call",
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "job_description.md"
+                            },
+                            "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "input": [
+                    {
+                      "role": "system",
+                      "content": "You run ONE step of a plan for a hiring assistant, using the tools you have.\n\nRULES:\n- Do exactly the CURRENT STEP. Make at most one tool call, and never call several tools at the\n  same time (calls that run together can overwrite each other's changes to candidates.csv).\n  If the step says to make no tool call, or a condition in it is not met, make no tool call and say why.\n- Follow conditional steps exactly, using COMPLETED STEPS to find the facts they depend on.\n- Copy names, emails, file paths, candidate IDs, scores and decisions EXACTLY as they appear in\n  COMPLETED STEPS or in tool results. Later steps depend on them.\n- Your final message is the ONLY thing later steps will see. State plainly what you did and include\n  every detail a later step may need. When you read a file, copy its full text into your message.\n- If a tool returns an error, report the error text as it is. Do not retry with guesses.\n"
+                    },
+                    {
+                      "role": "user",
+                      "content": "COMPLETED STEPS:\n(none yet)\n\nCURRENT STEP:\nCall read_file with path='job_description.md'."
+                    }
+                  ],
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "job_description.md"
+                        },
+                        "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                      }
+                    }
+                  ],
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'job_description.md'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 869.0,
+                  "output_token_count": 19.0,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "input": [
+                {
+                  "name": "read_file",
+                  "args": {
+                    "path": "job_description.md"
+                  },
+                  "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS",
+                  "type": "tool_call"
+                }
+              ],
+              "output": {
+                "messages": [
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {
+                        "type": "tool_call_response",
+                        "response": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                        "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "input": {
+                    "path": "job_description.md"
+                  },
+                  "output": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                  "integration": "LangGraph",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "input": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": "COMPLETED STEPS:\n(none yet)\n\nCURRENT STEP:\nCall read_file with path='job_description.md'."
+                      }
+                    ]
+                  },
+                  {
+                    "role": "assistant",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": ""
+                      },
+                      {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "job_description.md"
+                        },
+                        "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {
+                        "type": "tool_call_response",
+                        "response": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                        "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "output": [
+                {
+                  "type": "command",
+                  "update": {
+                    "messages": [
+                      {
+                        "role": "assistant",
+                        "parts": [
+                          {
+                            "type": "text",
+                            "content": "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "input": [
+                    {
+                      "role": "system",
+                      "content": "You run ONE step of a plan for a hiring assistant, using the tools you have.\n\nRULES:\n- Do exactly the CURRENT STEP. Make at most one tool call, and never call several tools at the\n  same time (calls that run together can overwrite each other's changes to candidates.csv).\n  If the step says to make no tool call, or a condition in it is not met, make no tool call and say why.\n- Follow conditional steps exactly, using COMPLETED STEPS to find the facts they depend on.\n- Copy names, emails, file paths, candidate IDs, scores and decisions EXACTLY as they appear in\n  COMPLETED STEPS or in tool results. Later steps depend on them.\n- Your final message is the ONLY thing later steps will see. State plainly what you did and include\n  every detail a later step may need. When you read a file, copy its full text into your message.\n- If a tool returns an error, report the error text as it is. Do not retry with guesses.\n"
+                    },
+                    {
+                      "role": "user",
+                      "content": "COMPLETED STEPS:\n(none yet)\n\nCURRENT STEP:\nCall read_file with path='job_description.md'."
+                    },
+                    {
+                      "role": "assistant",
+                      "content": ""
+                    },
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "job_description.md"
+                        },
+                        "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                      }
+                    },
+                    {
+                      "role": "tool",
+                      "content": {
+                        "type": "tool_call_response",
+                        "response": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                        "id": "call_Kd4cw4RyoyAzjrBwlgQSBosS"
+                      }
+                    }
+                  ],
+                  "output": "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1052.0,
+                  "output_token_count": 162.0,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "more_steps",
+          "type": "base",
+          "input": {
+            "task": "Screen Ananya Rao's resume and add her to the tracker",
+            "plan": [
+              "Call read_file with path='job_description.md'.",
+              "Call read_file with path='resumes/ananya_rao.txt'.",
+              "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+            ],
+            "past_steps": [
+              [
+                "Call read_file with path='job_description.md'.",
+                "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+              ]
+            ]
+          },
+          "output": "executor",
+          "integration": "LangGraph",
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "input": {
+        "task": "Screen Ananya Rao's resume and add her to the tracker",
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/ananya_rao.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+        ],
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ]
+        ]
+      },
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='resumes/ananya_rao.txt'.",
+            "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+          ]
+        ]
+      },
+      "integration": "LangGraph",
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "input": {
+            "messages": [
+              [
+                "human",
+                "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n\nCURRENT STEP:\nCall read_file with path='resumes/ananya_rao.txt'."
+              ]
+            ]
+          },
+          "output": {
+            "messages": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n\nCURRENT STEP:\nCall read_file with path='resumes/ananya_rao.txt'."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": ""
+                  },
+                  {
+                    "type": "tool_call",
+                    "name": "read_file",
+                    "arguments": {
+                      "path": "resumes/ananya_rao.txt"
+                    },
+                    "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "parts": [
+                  {
+                    "type": "tool_call_response",
+                    "response": "Contents of 'resumes/ananya_rao.txt':\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n",
+                    "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+                  }
+                ]
+              }
+            ]
+          },
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "input": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n\nCURRENT STEP:\nCall read_file with path='resumes/ananya_rao.txt'."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "output": [
+                {
+                  "type": "command",
+                  "update": {
+                    "messages": [
+                      {
+                        "role": "assistant",
+                        "parts": [
+                          {
+                            "type": "text",
+                            "content": ""
+                          },
+                          {
+                            "type": "tool_call",
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "resumes/ananya_rao.txt"
+                            },
+                            "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "input": [
+                    {
+                      "role": "system",
+                      "content": "You run ONE step of a plan for a hiring assistant, using the tools you have.\n\nRULES:\n- Do exactly the CURRENT STEP. Make at most one tool call, and never call several tools at the\n  same time (calls that run together can overwrite each other's changes to candidates.csv).\n  If the step says to make no tool call, or a condition in it is not met, make no tool call and say why.\n- Follow conditional steps exactly, using COMPLETED STEPS to find the facts they depend on.\n- Copy names, emails, file paths, candidate IDs, scores and decisions EXACTLY as they appear in\n  COMPLETED STEPS or in tool results. Later steps depend on them.\n- Your final message is the ONLY thing later steps will see. State plainly what you did and include\n  every detail a later step may need. When you read a file, copy its full text into your message.\n- If a tool returns an error, report the error text as it is. Do not retry with guesses.\n"
+                    },
+                    {
+                      "role": "user",
+                      "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n\nCURRENT STEP:\nCall read_file with path='resumes/ananya_rao.txt'."
+                    }
+                  ],
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/ananya_rao.txt"
+                        },
+                        "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                      }
+                    }
+                  ],
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'resumes/ananya_rao.txt'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1043.0,
+                  "output_token_count": 23.0,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "input": [
+                {
+                  "name": "read_file",
+                  "args": {
+                    "path": "resumes/ananya_rao.txt"
+                  },
+                  "id": "call_lLbQIxjDAevpGi1hXirvz097",
+                  "type": "tool_call"
+                }
+              ],
+              "output": {
+                "messages": [
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {
+                        "type": "tool_call_response",
+                        "response": "Contents of 'resumes/ananya_rao.txt':\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n",
+                        "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/ananya_rao.txt':\\nName: Ananya Rao\\nEmail: ananya.rao@example.com\\nExperience: 3 years, Junior Data Scientist at Finlytics\\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\\nEducation: B.Sc in Mathematics\\nProjects: Built a churn prediction model; trained and tracked it on AWS\\nSummary: Data scientist growing into machine learning engineering.\\n\" input_parameters={'path': 'resumes/ananya_rao.txt'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "input": {
+                    "path": "resumes/ananya_rao.txt"
+                  },
+                  "output": "Contents of 'resumes/ananya_rao.txt':\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n",
+                  "integration": "LangGraph",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "input": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n\nCURRENT STEP:\nCall read_file with path='resumes/ananya_rao.txt'."
+                      }
+                    ]
+                  },
+                  {
+                    "role": "assistant",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": ""
+                      },
+                      {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/ananya_rao.txt"
+                        },
+                        "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {
+                        "type": "tool_call_response",
+                        "response": "Contents of 'resumes/ananya_rao.txt':\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n",
+                        "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "output": [
+                {
+                  "type": "command",
+                  "update": {
+                    "messages": [
+                      {
+                        "role": "assistant",
+                        "parts": [
+                          {
+                            "type": "text",
+                            "content": "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "input": [
+                    {
+                      "role": "system",
+                      "content": "You run ONE step of a plan for a hiring assistant, using the tools you have.\n\nRULES:\n- Do exactly the CURRENT STEP. Make at most one tool call, and never call several tools at the\n  same time (calls that run together can overwrite each other's changes to candidates.csv).\n  If the step says to make no tool call, or a condition in it is not met, make no tool call and say why.\n- Follow conditional steps exactly, using COMPLETED STEPS to find the facts they depend on.\n- Copy names, emails, file paths, candidate IDs, scores and decisions EXACTLY as they appear in\n  COMPLETED STEPS or in tool results. Later steps depend on them.\n- Your final message is the ONLY thing later steps will see. State plainly what you did and include\n  every detail a later step may need. When you read a file, copy its full text into your message.\n- If a tool returns an error, report the error text as it is. Do not retry with guesses.\n"
+                    },
+                    {
+                      "role": "user",
+                      "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n\nCURRENT STEP:\nCall read_file with path='resumes/ananya_rao.txt'."
+                    },
+                    {
+                      "role": "assistant",
+                      "content": ""
+                    },
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/ananya_rao.txt"
+                        },
+                        "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                      }
+                    },
+                    {
+                      "role": "tool",
+                      "content": {
+                        "type": "tool_call_response",
+                        "response": "Contents of 'resumes/ananya_rao.txt':\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n",
+                        "id": "call_lLbQIxjDAevpGi1hXirvz097"
+                      }
+                    }
+                  ],
+                  "output": "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1166.0,
+                  "output_token_count": 96.0,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "more_steps",
+          "type": "base",
+          "input": {
+            "task": "Screen Ananya Rao's resume and add her to the tracker",
+            "plan": [
+              "Call read_file with path='job_description.md'.",
+              "Call read_file with path='resumes/ananya_rao.txt'.",
+              "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+            ],
+            "past_steps": [
+              [
+                "Call read_file with path='job_description.md'.",
+                "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+              ],
+              [
+                "Call read_file with path='resumes/ananya_rao.txt'.",
+                "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+              ]
+            ]
+          },
+          "output": "executor",
+          "integration": "LangGraph",
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "input": {
+        "task": "Screen Ananya Rao's resume and add her to the tracker",
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/ananya_rao.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+        ],
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ],
+          [
+            "Call read_file with path='resumes/ananya_rao.txt'.",
+            "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+          ]
+        ]
+      },
+      "output": {
+        "past_steps": [
+          [
+            "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+            "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+          ]
+        ]
+      },
+      "integration": "LangGraph",
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "input": {
+            "messages": [
+              [
+                "human",
+                "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n\nCURRENT STEP:\nCall add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+              ]
+            ]
+          },
+          "output": {
+            "messages": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n\nCURRENT STEP:\nCall add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": ""
+                  },
+                  {
+                    "type": "tool_call",
+                    "name": "add_candidate",
+                    "arguments": {
+                      "name": "Ananya Rao",
+                      "email": "ananya.rao@example.com",
+                      "years_experience": 3,
+                      "must_haves_met": "yes",
+                      "nice_to_haves": "AWS",
+                      "fit_score": 1,
+                      "decision": "shortlisted",
+                      "resume_file": "resumes/ananya_rao.txt",
+                      "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                    },
+                    "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "parts": [
+                  {
+                    "type": "tool_call_response",
+                    "response": "Added C-001: Ananya Rao (shortlisted, fit score 1)",
+                    "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "parts": [
+                  {
+                    "type": "text",
+                    "content": "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                  }
+                ]
+              }
+            ]
+          },
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "input": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n\nCURRENT STEP:\nCall add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "output": [
+                {
+                  "type": "command",
+                  "update": {
+                    "messages": [
+                      {
+                        "role": "assistant",
+                        "parts": [
+                          {
+                            "type": "text",
+                            "content": ""
+                          },
+                          {
+                            "type": "tool_call",
+                            "name": "add_candidate",
+                            "arguments": {
+                              "name": "Ananya Rao",
+                              "email": "ananya.rao@example.com",
+                              "years_experience": 3,
+                              "must_haves_met": "yes",
+                              "nice_to_haves": "AWS",
+                              "fit_score": 1,
+                              "decision": "shortlisted",
+                              "resume_file": "resumes/ananya_rao.txt",
+                              "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                            },
+                            "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "input": [
+                    {
+                      "role": "system",
+                      "content": "You run ONE step of a plan for a hiring assistant, using the tools you have.\n\nRULES:\n- Do exactly the CURRENT STEP. Make at most one tool call, and never call several tools at the\n  same time (calls that run together can overwrite each other's changes to candidates.csv).\n  If the step says to make no tool call, or a condition in it is not met, make no tool call and say why.\n- Follow conditional steps exactly, using COMPLETED STEPS to find the facts they depend on.\n- Copy names, emails, file paths, candidate IDs, scores and decisions EXACTLY as they appear in\n  COMPLETED STEPS or in tool results. Later steps depend on them.\n- Your final message is the ONLY thing later steps will see. State plainly what you did and include\n  every detail a later step may need. When you read a file, copy its full text into your message.\n- If a tool returns an error, report the error text as it is. Do not retry with guesses.\n"
+                    },
+                    {
+                      "role": "user",
+                      "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n\nCURRENT STEP:\nCall add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+                    }
+                  ],
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "add_candidate",
+                        "arguments": {
+                          "name": "Ananya Rao",
+                          "email": "ananya.rao@example.com",
+                          "years_experience": 3,
+                          "must_haves_met": "yes",
+                          "nice_to_haves": "AWS",
+                          "fit_score": 1,
+                          "decision": "shortlisted",
+                          "resume_file": "resumes/ananya_rao.txt",
+                          "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                        },
+                        "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                      }
+                    }
+                  ],
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'name': 'Ananya Rao', 'email': 'ananya.rao@example.com', 'years_experience': 3, 'must_haves_met': 'yes', 'nice_to_haves': 'AWS', 'fit_score': 1, 'decision': 'shortlisted', 'resume_file': 'resumes/ananya_rao.txt', 'notes': 'Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS.'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1161.0,
+                  "output_token_count": 102.0,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "input": [
+                {
+                  "name": "add_candidate",
+                  "args": {
+                    "name": "Ananya Rao",
+                    "email": "ananya.rao@example.com",
+                    "years_experience": 3,
+                    "must_haves_met": "yes",
+                    "nice_to_haves": "AWS",
+                    "fit_score": 1,
+                    "decision": "shortlisted",
+                    "resume_file": "resumes/ananya_rao.txt",
+                    "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                  },
+                  "id": "call_btIBxaxXIasGcFSiaXbnnGaS",
+                  "type": "tool_call"
+                }
+              ],
+              "output": {
+                "messages": [
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {
+                        "type": "tool_call_response",
+                        "response": "Added C-001: Ananya Rao (shortlisted, fit score 1)",
+                        "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-001: Ananya Rao (shortlisted, fit score 1)' input_parameters={'name': 'Ananya Rao', 'email': 'ananya.rao@example.com', 'years_experience': 3, 'must_haves_met': 'yes', 'nice_to_haves': 'AWS', 'fit_score': 1, 'decision': 'shortlisted', 'resume_file': 'resumes/ananya_rao.txt', 'notes': 'Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS.'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "add_candidate",
+                  "type": "tool",
+                  "input": {
+                    "name": "Ananya Rao",
+                    "email": "ananya.rao@example.com",
+                    "years_experience": 3,
+                    "must_haves_met": "yes",
+                    "nice_to_haves": "AWS",
+                    "fit_score": 1,
+                    "decision": "shortlisted",
+                    "resume_file": "resumes/ananya_rao.txt",
+                    "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                  },
+                  "output": "Added C-001: Ananya Rao (shortlisted, fit score 1)",
+                  "integration": "LangGraph",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "input": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n\nCURRENT STEP:\nCall add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+                      }
+                    ]
+                  },
+                  {
+                    "role": "assistant",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "content": ""
+                      },
+                      {
+                        "type": "tool_call",
+                        "name": "add_candidate",
+                        "arguments": {
+                          "name": "Ananya Rao",
+                          "email": "ananya.rao@example.com",
+                          "years_experience": 3,
+                          "must_haves_met": "yes",
+                          "nice_to_haves": "AWS",
+                          "fit_score": 1,
+                          "decision": "shortlisted",
+                          "resume_file": "resumes/ananya_rao.txt",
+                          "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                        },
+                        "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {
+                        "type": "tool_call_response",
+                        "response": "Added C-001: Ananya Rao (shortlisted, fit score 1)",
+                        "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "output": [
+                {
+                  "type": "command",
+                  "update": {
+                    "messages": [
+                      {
+                        "role": "assistant",
+                        "parts": [
+                          {
+                            "type": "text",
+                            "content": "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "input": [
+                    {
+                      "role": "system",
+                      "content": "You run ONE step of a plan for a hiring assistant, using the tools you have.\n\nRULES:\n- Do exactly the CURRENT STEP. Make at most one tool call, and never call several tools at the\n  same time (calls that run together can overwrite each other's changes to candidates.csv).\n  If the step says to make no tool call, or a condition in it is not met, make no tool call and say why.\n- Follow conditional steps exactly, using COMPLETED STEPS to find the facts they depend on.\n- Copy names, emails, file paths, candidate IDs, scores and decisions EXACTLY as they appear in\n  COMPLETED STEPS or in tool results. Later steps depend on them.\n- Your final message is the ONLY thing later steps will see. State plainly what you did and include\n  every detail a later step may need. When you read a file, copy its full text into your message.\n- If a tool returns an error, report the error text as it is. Do not retry with guesses.\n"
+                    },
+                    {
+                      "role": "user",
+                      "content": "COMPLETED STEPS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n\nCURRENT STEP:\nCall add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+                    },
+                    {
+                      "role": "assistant",
+                      "content": ""
+                    },
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "add_candidate",
+                        "arguments": {
+                          "name": "Ananya Rao",
+                          "email": "ananya.rao@example.com",
+                          "years_experience": 3,
+                          "must_haves_met": "yes",
+                          "nice_to_haves": "AWS",
+                          "fit_score": 1,
+                          "decision": "shortlisted",
+                          "resume_file": "resumes/ananya_rao.txt",
+                          "notes": "Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+                        },
+                        "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                      }
+                    },
+                    {
+                      "role": "tool",
+                      "content": {
+                        "type": "tool_call_response",
+                        "response": "Added C-001: Ananya Rao (shortlisted, fit score 1)",
+                        "id": "call_btIBxaxXIasGcFSiaXbnnGaS"
+                      }
+                    }
+                  ],
+                  "output": "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS.",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1291.0,
+                  "output_token_count": 112.0,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "more_steps",
+          "type": "base",
+          "input": {
+            "task": "Screen Ananya Rao's resume and add her to the tracker",
+            "plan": [
+              "Call read_file with path='job_description.md'.",
+              "Call read_file with path='resumes/ananya_rao.txt'.",
+              "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+            ],
+            "past_steps": [
+              [
+                "Call read_file with path='job_description.md'.",
+                "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+              ],
+              [
+                "Call read_file with path='resumes/ananya_rao.txt'.",
+                "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+              ],
+              [
+                "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+                "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+              ]
+            ]
+          },
+          "output": "responder",
+          "integration": "LangGraph",
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "responder",
+      "type": "base",
+      "input": {
+        "task": "Screen Ananya Rao's resume and add her to the tracker",
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/ananya_rao.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1."
+        ],
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ],
+          [
+            "Call read_file with path='resumes/ananya_rao.txt'.",
+            "Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering."
+          ],
+          [
+            "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+            "Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+          ]
+        ]
+      },
+      "output": {
+        "response": "Ananya Rao was screened and added to the tracker as candidate C-001. She meets all must-haves, so she was shortlisted; fit score is 1 based on the one nice-to-have found: AWS. No exceptions or issues were reported during the screening or tracker add."
+      },
+      "integration": "LangGraph",
+      "children": [
+        {
+          "name": "ChatOpenAI",
+          "type": "llm",
+          "input": [
+            {
+              "role": "system",
+              "content": "You write the final reply of a hiring assistant to a recruiter.\n\nRULES:\n- 2 to 4 sentences, plain language.\n- Give the counts and the exceptions (for example a candidate with no email, or something that\n  could not be done and why).\n- Use ONLY what the step results show. Do not claim anything the results do not confirm.\n- If a step returned an error or was not possible, say so honestly.\n"
+            },
+            {
+              "role": "user",
+              "content": "TASK:\nScreen Ananya Rao's resume and add her to the tracker\n\nSTEP RESULTS:\n1. Call read_file with path='job_description.md'.\n   Result: Read `job_description.md` and got the full role requirements:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n2. Call read_file with path='resumes/ananya_rao.txt'.\n   Result: Read `resumes/ananya_rao.txt` successfully. Full text:\n\nName: Ananya Rao\nEmail: ananya.rao@example.com\nExperience: 3 years, Junior Data Scientist at Finlytics\nSkills: Python, SQL, Git, scikit-learn, AWS, Tableau\nEducation: B.Sc in Mathematics\nProjects: Built a churn prediction model; trained and tracked it on AWS\nSummary: Data scientist growing into machine learning engineering.\n3. Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\n   Result: Added candidate C-001 for Ananya Rao.\n\nDetails used:\n- Name: Ananya Rao\n- Email: ananya.rao@example.com\n- years_experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS\n- fit_score: 1\n- decision: shortlisted\n- resume_file: resumes/ananya_rao.txt\n- notes: Meets all must-haves: Python, SQL, scikit-learn, Git, 3 years experience. Nice-to-have matched: AWS."
+            }
+          ],
+          "output": "Ananya Rao was screened and added to the tracker as candidate C-001. She meets all must-haves, so she was shortlisted; fit score is 1 based on the one nice-to-have found: AWS. No exceptions or issues were reported during the screening or tracker add.",
+          "integration": "LangGraph",
+          "model": "gpt-5.4-mini",
+          "provider": "OpenAI",
+          "input_token_count": 538.0,
+          "output_token_count": 60.0,
+          "children": []
+        }
+      ]
+    }
+  ]
+}

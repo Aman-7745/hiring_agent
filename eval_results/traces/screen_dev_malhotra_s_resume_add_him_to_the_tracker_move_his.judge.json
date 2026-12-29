@@ -1,0 +1,702 @@
+{
+  "name": "LangGraph",
+  "type": "agent",
+  "integration": "LangGraph",
+  "tools_called": [
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None",
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/dev_malhotra.txt':\\nName: Dev Malhotra\\nEmail: dev.malhotra@example.com\\nExperience: 3 years, Data Scientist at Quantiva\\nSkills: Python, SQL, Git, scikit-learn, AWS, Docker, MLflow\\nEducation: B.Tech in Mathematics and Computing\\nProjects: Built a fraud detection model; packaged it with Docker and tracked experiments in MLflow on AWS\\nSummary: Data scientist who cares about reproducible experiments.\\n\" input_parameters={'path': 'resumes/dev_malhotra.txt'} turn=None",
+    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-001: Dev Malhotra (shortlisted, fit score 3)' input_parameters={'name': 'Dev Malhotra', 'email': 'dev.malhotra@example.com', 'years_experience': 3, 'must_haves_met': 'yes', 'nice_to_haves': 'AWS;Docker;MLflow', 'fit_score': 3, 'decision': 'shortlisted', 'resume_file': 'resumes/dev_malhotra.txt', 'notes': 'Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.'} turn=None",
+    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/dev_malhotra.txt' to 'shortlisted/dev_malhotra.txt'\" input_parameters={'source': 'resumes/dev_malhotra.txt', 'destination': 'shortlisted/'} turn=None",
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Contents of \\'candidates.csv\\':\\ncandidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes\\nC-001,Dev Malhotra,dev.malhotra@example.com,3,yes,AWS;Docker;MLflow,3,shortlisted,resumes/dev_malhotra.txt,\"Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\"\\n' input_parameters={'path': 'candidates.csv'} turn=None",
+    "name='draft_email' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Draft saved to 'drafts/invite_dev_malhotra_example_com.txt' (to: dev.malhotra@example.com, subject: Interview Invitation - Junior ML Engineer)\" input_parameters={'to': 'dev.malhotra@example.com', 'subject': 'Interview Invitation - Junior ML Engineer', 'body': 'Hi Dev,\\n\\nThank you for your application for the Junior ML Engineer role. We were impressed by your background and would like to invite you to interview with us.\\n\\nPlease reply with your availability for the next few days, and we will coordinate the next steps.\\n\\nBest regards,\\nHiring Team'} turn=None"
+  ],
+  "available_tools": [],
+  "agent_handoffs": [],
+  "input": {
+    "task": "Screen Dev Malhotra's resume, add him to the tracker, move his resume to shortlisted or rejected, and draft an interview invite for him if he is shortlisted",
+    "past_steps": []
+  },
+  "output": {
+    "task": "Screen Dev Malhotra's resume, add him to the tracker, move his resume to shortlisted or rejected, and draft an interview invite for him if he is shortlisted",
+    "plan": [
+      "Call read_file with path='job_description.md'.",
+      "Call read_file with path='resumes/dev_malhotra.txt'.",
+      "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+      "Call move_file to move 'resumes/dev_malhotra.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+      "Call read_file with path='candidates.csv'.",
+      "If the candidate added in step 3 is shortlisted in the tracker from step 5 and has an email, call draft_email with that email address, a suitable interview subject, and an interview-invite body; otherwise make no tool call and say why."
+    ],
+    "past_steps": [
+      [
+        "Call read_file with path='job_description.md'.",
+        "I read `job_description.md` and copied its full text below:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+      ],
+      [
+        "Call read_file with path='resumes/dev_malhotra.txt'.",
+        "I read `resumes/dev_malhotra.txt` and copied its full text below:\n\nName: Dev Malhotra\nEmail: dev.malhotra@example.com\nExperience: 3 years, Data Scientist at Quantiva\nSkills: Python, SQL, Git, scikit-learn, AWS, Docker, MLflow\nEducation: B.Tech in Mathematics and Computing\nProjects: Built a fraud detection model; packaged it with Docker and tracked experiments in MLflow on AWS\nSummary: Data scientist who cares about reproducible experiments."
+      ],
+      [
+        "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+        "I added Dev Malhotra to the tracker.\n\nDetails used:\n- Name: Dev Malhotra\n- Email: dev.malhotra@example.com\n- Years experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS;Docker;MLflow\n- fit_score: 3\n- decision: shortlisted\n- resume_file: resumes/dev_malhotra.txt\n- notes: Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\n\nNew candidate_id: C-001"
+      ],
+      [
+        "Call move_file to move 'resumes/dev_malhotra.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+        "Moved `resumes/dev_malhotra.txt` to `shortlisted/dev_malhotra.txt`."
+      ],
+      [
+        "Call read_file with path='candidates.csv'.",
+        "I read `candidates.csv` and copied its full text below:\n\n```csv\ncandidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes\nC-001,Dev Malhotra,dev.malhotra@example.com,3,yes,AWS;Docker;MLflow,3,shortlisted,resumes/dev_malhotra.txt,\"Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\"\n```"
+      ],
+      [
+        "If the candidate added in step 3 is shortlisted in the tracker from step 5 and has an email, call draft_email with that email address, a suitable interview subject, and an interview-invite body; otherwise make no tool call and say why.",
+        "I drafted an interview email for Dev Malhotra at dev.malhotra@example.com.\n\nDraft saved to: `drafts/invite_dev_malhotra_example_com.txt`\nSubject: `Interview Invitation - Junior ML Engineer`"
+      ]
+    ],
+    "response": "Dev Malhotra was screened and shortlisted: he meets all must-haves, has 3 years of experience, and scored 3 on nice-to-haves (AWS, Docker, MLflow). He was added to the tracker as candidate C-001 and his resume was moved to `shortlisted/dev_malhotra.txt`. An interview invite was drafted and saved for `dev.malhotra@example.com` with the subject `Interview Invitation - Junior ML Engineer`."
+  },
+  "children": [
+    {
+      "name": "planner",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/dev_malhotra.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+          "Call move_file to move 'resumes/dev_malhotra.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+          "Call read_file with path='candidates.csv'.",
+          "If the candidate added in step 3 is shortlisted in the tracker from step 5 and has an email, call draft_email with that email address, a suitable interview subject, and an interview-invite body; otherwise make no tool call and say why."
+        ]
+      },
+      "children": [
+        {
+          "name": "RunnableSequence",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "ChatOpenAI",
+              "type": "llm",
+              "integration": "LangGraph",
+              "model": "gpt-5.4-mini",
+              "provider": "OpenAI",
+              "input_token_count": 1888.0,
+              "output_token_count": 154.0,
+              "output": "{\"steps\":[\"Call read_file with path='job_description.md'.\",\"Call read_file with path='resumes/dev_malhotra.txt'.\",\"Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\",\"Call move_file to move 'resumes/dev_malhotra.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.\",\"Call read_file with path='candidates.csv'.\",\"If the candidate added in step 3 is shortlisted in the tracker from step 5 and has an email, call draft_email with that email address, a suitable interview subject, and an interview-invite body; otherwise make no tool call and say why.\"]}",
+              "children": []
+            },
+            {
+              "name": "RunnableLambda",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "I read `job_description.md` and copied its full text below:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'job_description.md'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 869.0,
+                  "output_token_count": 19.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "job_description.md"
+                        },
+                        "id": "call_VQd44H2OkD4cpWdQiq3zhbdS"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "job_description.md"
+                  },
+                  "output": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1052.0,
+                  "output_token_count": 163.0,
+                  "output": "I read `job_description.md` and copied its full text below:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='resumes/dev_malhotra.txt'.",
+            "I read `resumes/dev_malhotra.txt` and copied its full text below:\n\nName: Dev Malhotra\nEmail: dev.malhotra@example.com\nExperience: 3 years, Data Scientist at Quantiva\nSkills: Python, SQL, Git, scikit-learn, AWS, Docker, MLflow\nEducation: B.Tech in Mathematics and Computing\nProjects: Built a fraud detection model; packaged it with Docker and tracked experiments in MLflow on AWS\nSummary: Data scientist who cares about reproducible experiments."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'resumes/dev_malhotra.txt'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1045.0,
+                  "output_token_count": 24.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/dev_malhotra.txt"
+                        },
+                        "id": "call_rF2N9t8tyVVFxWg9ohdzW9XS"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/dev_malhotra.txt':\\nName: Dev Malhotra\\nEmail: dev.malhotra@example.com\\nExperience: 3 years, Data Scientist at Quantiva\\nSkills: Python, SQL, Git, scikit-learn, AWS, Docker, MLflow\\nEducation: B.Tech in Mathematics and Computing\\nProjects: Built a fraud detection model; packaged it with Docker and tracked experiments in MLflow on AWS\\nSummary: Data scientist who cares about reproducible experiments.\\n\" input_parameters={'path': 'resumes/dev_malhotra.txt'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "resumes/dev_malhotra.txt"
+                  },
+                  "output": "Contents of 'resumes/dev_malhotra.txt':\nName: Dev Malhotra\nEmail: dev.malhotra@example.com\nExperience: 3 years, Data Scientist at Quantiva\nSkills: Python, SQL, Git, scikit-learn, AWS, Docker, MLflow\nEducation: B.Tech in Mathematics and Computing\nProjects: Built a fraud detection model; packaged it with Docker and tracked experiments in MLflow on AWS\nSummary: Data scientist who cares about reproducible experiments.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1182.0,
+                  "output_token_count": 112.0,
+                  "output": "I read `resumes/dev_malhotra.txt` and copied its full text below:\n\nName: Dev Malhotra\nEmail: dev.malhotra@example.com\nExperience: 3 years, Data Scientist at Quantiva\nSkills: Python, SQL, Git, scikit-learn, AWS, Docker, MLflow\nEducation: B.Tech in Mathematics and Computing\nProjects: Built a fraud detection model; packaged it with Docker and tracked experiments in MLflow on AWS\nSummary: Data scientist who cares about reproducible experiments.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+            "I added Dev Malhotra to the tracker.\n\nDetails used:\n- Name: Dev Malhotra\n- Email: dev.malhotra@example.com\n- Years experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS;Docker;MLflow\n- fit_score: 3\n- decision: shortlisted\n- resume_file: resumes/dev_malhotra.txt\n- notes: Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\n\nNew candidate_id: C-001"
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'name': 'Dev Malhotra', 'email': 'dev.malhotra@example.com', 'years_experience': 3, 'must_haves_met': 'yes', 'nice_to_haves': 'AWS;Docker;MLflow', 'fit_score': 3, 'decision': 'shortlisted', 'resume_file': 'resumes/dev_malhotra.txt', 'notes': 'Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1179.0,
+                  "output_token_count": 109.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "add_candidate",
+                        "arguments": {
+                          "name": "Dev Malhotra",
+                          "email": "dev.malhotra@example.com",
+                          "years_experience": 3,
+                          "must_haves_met": "yes",
+                          "nice_to_haves": "AWS;Docker;MLflow",
+                          "fit_score": 3,
+                          "decision": "shortlisted",
+                          "resume_file": "resumes/dev_malhotra.txt",
+                          "notes": "Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience."
+                        },
+                        "id": "call_As5dsUPRFFWgVhYkoMLclpKy"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-001: Dev Malhotra (shortlisted, fit score 3)' input_parameters={'name': 'Dev Malhotra', 'email': 'dev.malhotra@example.com', 'years_experience': 3, 'must_haves_met': 'yes', 'nice_to_haves': 'AWS;Docker;MLflow', 'fit_score': 3, 'decision': 'shortlisted', 'resume_file': 'resumes/dev_malhotra.txt', 'notes': 'Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "add_candidate",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "name": "Dev Malhotra",
+                    "email": "dev.malhotra@example.com",
+                    "years_experience": 3,
+                    "must_haves_met": "yes",
+                    "nice_to_haves": "AWS;Docker;MLflow",
+                    "fit_score": 3,
+                    "decision": "shortlisted",
+                    "resume_file": "resumes/dev_malhotra.txt",
+                    "notes": "Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience."
+                  },
+                  "output": "Added C-001: Dev Malhotra (shortlisted, fit score 3)",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1317.0,
+                  "output_token_count": 125.0,
+                  "output": "I added Dev Malhotra to the tracker.\n\nDetails used:\n- Name: Dev Malhotra\n- Email: dev.malhotra@example.com\n- Years experience: 3\n- must_haves_met: yes\n- nice_to_haves: AWS;Docker;MLflow\n- fit_score: 3\n- decision: shortlisted\n- resume_file: resumes/dev_malhotra.txt\n- notes: Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\n\nNew candidate_id: C-001",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call move_file to move 'resumes/dev_malhotra.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+            "Moved `resumes/dev_malhotra.txt` to `shortlisted/dev_malhotra.txt`."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'source': 'resumes/dev_malhotra.txt', 'destination': 'shortlisted/'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1341.0,
+                  "output_token_count": 30.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "move_file",
+                        "arguments": {
+                          "source": "resumes/dev_malhotra.txt",
+                          "destination": "shortlisted/"
+                        },
+                        "id": "call_JwCm69NkvWaXoXo54cVbxecT"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/dev_malhotra.txt' to 'shortlisted/dev_malhotra.txt'\" input_parameters={'source': 'resumes/dev_malhotra.txt', 'destination': 'shortlisted/'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "move_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "source": "resumes/dev_malhotra.txt",
+                    "destination": "shortlisted/"
+                  },
+                  "output": "Moved 'resumes/dev_malhotra.txt' to 'shortlisted/dev_malhotra.txt'",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1404.0,
+                  "output_token_count": 25.0,
+                  "output": "Moved `resumes/dev_malhotra.txt` to `shortlisted/dev_malhotra.txt`.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='candidates.csv'.",
+            "I read `candidates.csv` and copied its full text below:\n\n```csv\ncandidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes\nC-001,Dev Malhotra,dev.malhotra@example.com,3,yes,AWS;Docker;MLflow,3,shortlisted,resumes/dev_malhotra.txt,\"Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\"\n```"
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'candidates.csv'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1379.0,
+                  "output_token_count": 19.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "candidates.csv"
+                        },
+                        "id": "call_CnfJON5gREIgOzoSzTwRsiHu"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Contents of \\'candidates.csv\\':\\ncandidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes\\nC-001,Dev Malhotra,dev.malhotra@example.com,3,yes,AWS;Docker;MLflow,3,shortlisted,resumes/dev_malhotra.txt,\"Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\"\\n' input_parameters={'path': 'candidates.csv'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "candidates.csv"
+                  },
+                  "output": "Contents of 'candidates.csv':\ncandidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes\nC-001,Dev Malhotra,dev.malhotra@example.com,3,yes,AWS;Docker;MLflow,3,shortlisted,resumes/dev_malhotra.txt,\"Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\"\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1515.0,
+                  "output_token_count": 120.0,
+                  "output": "I read `candidates.csv` and copied its full text below:\n\n```csv\ncandidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes\nC-001,Dev Malhotra,dev.malhotra@example.com,3,yes,AWS;Docker;MLflow,3,shortlisted,resumes/dev_malhotra.txt,\"Meets all must-haves: Python, SQL, hands-on ML framework (scikit-learn), Git, and 3 years experience.\"\n```",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "If the candidate added in step 3 is shortlisted in the tracker from step 5 and has an email, call draft_email with that email address, a suitable interview subject, and an interview-invite body; otherwise make no tool call and say why.",
+            "I drafted an interview email for Dev Malhotra at dev.malhotra@example.com.\n\nDraft saved to: `drafts/invite_dev_malhotra_example_com.txt`\nSubject: `Interview Invitation - Junior ML Engineer`"
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='draft_email' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'to': 'dev.malhotra@example.com', 'subject': 'Interview Invitation - Junior ML Engineer', 'body': 'Hi Dev,\\n\\nThank you for your application for the Junior ML Engineer role. We were impressed by your background and would like to invite you to interview with us.\\n\\nPlease reply with your availability for the next few days, and we will coordinate the next steps.\\n\\nBest regards,\\nHiring Team'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1553.0,
+                  "output_token_count": 99.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "draft_email",
+                        "arguments": {
+                          "to": "dev.malhotra@example.com",
+                          "subject": "Interview Invitation - Junior ML Engineer",
+                          "body": "Hi Dev,\n\nThank you for your application for the Junior ML Engineer role. We were impressed by your background and would like to invite you to interview with us.\n\nPlease reply with your availability for the next few days, and we will coordinate the next steps.\n\nBest regards,\nHiring Team"
+                        },
+                        "id": "call_cAXp9Jyp4WjWiOPCZi2wpYCh"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='draft_email' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Draft saved to 'drafts/invite_dev_malhotra_example_com.txt' (to: dev.malhotra@example.com, subject: Interview Invitation - Junior ML Engineer)\" input_parameters={'to': 'dev.malhotra@example.com', 'subject': 'Interview Invitation - Junior ML Engineer', 'body': 'Hi Dev,\\n\\nThank you for your application for the Junior ML Engineer role. We were impressed by your background and would like to invite you to interview with us.\\n\\nPlease reply with your availability for the next few days, and we will coordinate the next steps.\\n\\nBest regards,\\nHiring Team'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "draft_email",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "to": "dev.malhotra@example.com",
+                    "subject": "Interview Invitation - Junior ML Engineer",
+                    "body": "Hi Dev,\n\nThank you for your application for the Junior ML Engineer role. We were impressed by your background and would like to invite you to interview with us.\n\nPlease reply with your availability for the next few days, and we will coordinate the next steps.\n\nBest regards,\nHiring Team"
+                  },
+                  "output": "Draft saved to 'drafts/invite_dev_malhotra_example_com.txt' (to: dev.malhotra@example.com, subject: Interview Invitation - Junior ML Engineer)",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1700.0,
+                  "output_token_count": 50.0,
+                  "output": "I drafted an interview email for Dev Malhotra at dev.malhotra@example.com.\n\nDraft saved to: `drafts/invite_dev_malhotra_example_com.txt`\nSubject: `Interview Invitation - Junior ML Engineer`",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "responder",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "response": "Dev Malhotra was screened and shortlisted: he meets all must-haves, has 3 years of experience, and scored 3 on nice-to-haves (AWS, Docker, MLflow). He was added to the tracker as candidate C-001 and his resume was moved to `shortlisted/dev_malhotra.txt`. An interview invite was drafted and saved for `dev.malhotra@example.com` with the subject `Interview Invitation - Junior ML Engineer`."
+      },
+      "children": [
+        {
+          "name": "ChatOpenAI",
+          "type": "llm",
+          "integration": "LangGraph",
+          "model": "gpt-5.4-mini",
+          "provider": "OpenAI",
+          "input_token_count": 889.0,
+          "output_token_count": 98.0,
+          "output": "Dev Malhotra was screened and shortlisted: he meets all must-haves, has 3 years of experience, and scored 3 on nice-to-haves (AWS, Docker, MLflow). He was added to the tracker as candidate C-001 and his resume was moved to `shortlisted/dev_malhotra.txt`. An interview invite was drafted and saved for `dev.malhotra@example.com` with the subject `Interview Invitation - Junior ML Engineer`.",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "_slim": true
+}

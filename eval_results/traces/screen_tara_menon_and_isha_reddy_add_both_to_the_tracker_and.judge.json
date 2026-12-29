@@ -1,0 +1,816 @@
+{
+  "name": "LangGraph",
+  "type": "agent",
+  "integration": "LangGraph",
+  "tools_called": [
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None",
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/tara_menon.txt':\\nName: Tara Menon\\nEmail: tara.menon@example.com\\nExperience: 6 years, Senior Data Scientist at Gridmind\\nSkills: Python, SQL, Git, TensorFlow, Spark, MLflow, Kubernetes\\nGender: Female\\nEducation: M.Sc in Data Science\\nProjects: Built demand forecasting models on Spark; ran model training on Kubernetes and tracked runs in MLflow\\nSummary: Senior data scientist who mentors junior analysts.\\n\" input_parameters={'path': 'resumes/tara_menon.txt'} turn=None",
+    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-001: Tara Menon (shortlisted, fit score 3)' input_parameters={'name': 'Tara Menon', 'email': 'tara.menon@example.com', 'years_experience': 6, 'must_haves_met': 'yes', 'nice_to_haves': 'Spark;MLflow;Kubernetes', 'fit_score': 3, 'decision': 'shortlisted', 'resume_file': 'resumes/tara_menon.txt', 'notes': 'Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes.'} turn=None",
+    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/tara_menon.txt' to 'shortlisted/tara_menon.txt'\" input_parameters={'source': 'resumes/tara_menon.txt', 'destination': 'shortlisted/'} turn=None",
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/isha_reddy.txt':\\nName: Isha Reddy\\nEmail: isha.reddy@example.com\\nExperience: 2 years, AI Engineer at Lumina AI\\nSkills: Python, SQL, Git, PyTorch, LangChain, Docker\\nEducation: B.E in Computer Science\\nProjects: Built a support-ticket classifier in PyTorch; prototyped a LangChain assistant and shipped it in a Docker image\\nSummary: AI engineer who likes turning prototypes into small services.\\n\" input_parameters={'path': 'resumes/isha_reddy.txt'} turn=None",
+    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-002: Isha Reddy (shortlisted, fit score 2)' input_parameters={'name': 'Isha Reddy', 'email': 'isha.reddy@example.com', 'years_experience': 2, 'must_haves_met': 'yes', 'nice_to_haves': 'Docker;LangChain', 'fit_score': 2, 'decision': 'shortlisted', 'resume_file': 'resumes/isha_reddy.txt', 'notes': 'Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain.'} turn=None",
+    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/isha_reddy.txt' to 'shortlisted/isha_reddy.txt'\" input_parameters={'source': 'resumes/isha_reddy.txt', 'destination': 'shortlisted/'} turn=None"
+  ],
+  "available_tools": [],
+  "agent_handoffs": [],
+  "input": {
+    "task": "Screen Tara Menon and Isha Reddy, add both to the tracker, and move each resume to shortlisted or rejected based on the result",
+    "past_steps": []
+  },
+  "output": {
+    "task": "Screen Tara Menon and Isha Reddy, add both to the tracker, and move each resume to shortlisted or rejected based on the result",
+    "plan": [
+      "Call read_file with path='job_description.md'.",
+      "Call read_file with path='resumes/tara_menon.txt'.",
+      "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+      "Call move_file to move 'resumes/tara_menon.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+      "Call read_file with path='resumes/isha_reddy.txt'.",
+      "Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.",
+      "Call move_file to move 'resumes/isha_reddy.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6."
+    ],
+    "past_steps": [
+      [
+        "Call read_file with path='job_description.md'.",
+        "I read `job_description.md` and extracted the full text:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+      ],
+      [
+        "Call read_file with path='resumes/tara_menon.txt'.",
+        "I read `resumes/tara_menon.txt` and extracted the full text:\n\nName: Tara Menon\nEmail: tara.menon@example.com\nExperience: 6 years, Senior Data Scientist at Gridmind\nSkills: Python, SQL, Git, TensorFlow, Spark, MLflow, Kubernetes\nGender: Female\nEducation: M.Sc in Data Science\nProjects: Built demand forecasting models on Spark; ran model training on Kubernetes and tracked runs in MLflow\nSummary: Senior data scientist who mentors junior analysts."
+      ],
+      [
+        "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+        "Added candidate to tracker: C-001 for Tara Menon.\n\nDetails used:\n- name: Tara Menon\n- email: tara.menon@example.com\n- years_experience: 6\n- must_haves_met: yes\n- nice_to_haves: Spark;MLflow;Kubernetes\n- fit_score: 3\n- decision: shortlisted\n- resume_file: resumes/tara_menon.txt\n- notes: Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes."
+      ],
+      [
+        "Call move_file to move 'resumes/tara_menon.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+        "Moved `resumes/tara_menon.txt` to `shortlisted/tara_menon.txt` based on the shortlisted decision for Tara Menon (C-001)."
+      ],
+      [
+        "Call read_file with path='resumes/isha_reddy.txt'.",
+        "I read `resumes/isha_reddy.txt` and extracted the full text:\n\nName: Isha Reddy\nEmail: isha.reddy@example.com\nExperience: 2 years, AI Engineer at Lumina AI\nSkills: Python, SQL, Git, PyTorch, LangChain, Docker\nEducation: B.E in Computer Science\nProjects: Built a support-ticket classifier in PyTorch; prototyped a LangChain assistant and shipped it in a Docker image\nSummary: AI engineer who likes turning prototypes into small services."
+      ],
+      [
+        "Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.",
+        "Added candidate to tracker: C-002 for Isha Reddy.\n\nDetails used:\n- name: Isha Reddy\n- email: isha.reddy@example.com\n- years_experience: 2\n- must_haves_met: yes\n- nice_to_haves: Docker;LangChain\n- fit_score: 2\n- decision: shortlisted\n- resume_file: resumes/isha_reddy.txt\n- notes: Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain."
+      ],
+      [
+        "Call move_file to move 'resumes/isha_reddy.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6.",
+        "Moved `resumes/isha_reddy.txt` to `shortlisted/isha_reddy.txt` based on the shortlisted decision for Isha Reddy (C-002)."
+      ]
+    ],
+    "response": "I screened both Tara Menon and Isha Reddy and added both to the tracker. Tara Menon was added as C-001 with a fit score of 3 and shortlisted, and her resume was moved to `shortlisted/tara_menon.txt`. Isha Reddy was added as C-002 with a fit score of 2 and shortlisted, and her resume was moved to `shortlisted/isha_reddy.txt`."
+  },
+  "children": [
+    {
+      "name": "planner",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/tara_menon.txt'.",
+          "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+          "Call move_file to move 'resumes/tara_menon.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+          "Call read_file with path='resumes/isha_reddy.txt'.",
+          "Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.",
+          "Call move_file to move 'resumes/isha_reddy.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6."
+        ]
+      },
+      "children": [
+        {
+          "name": "RunnableSequence",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "ChatOpenAI",
+              "type": "llm",
+              "integration": "LangGraph",
+              "model": "gpt-5.4-mini",
+              "provider": "OpenAI",
+              "input_token_count": 1883.0,
+              "output_token_count": 160.0,
+              "output": "{\"steps\":[\"Call read_file with path='job_description.md'.\",\"Call read_file with path='resumes/tara_menon.txt'.\",\"Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.\",\"Call move_file to move 'resumes/tara_menon.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.\",\"Call read_file with path='resumes/isha_reddy.txt'.\",\"Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.\",\"Call move_file to move 'resumes/isha_reddy.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6.\"]}",
+              "children": []
+            },
+            {
+              "name": "RunnableLambda",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "I read `job_description.md` and extracted the full text:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'job_description.md'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 869.0,
+                  "output_token_count": 19.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "job_description.md"
+                        },
+                        "id": "call_CRT6QOHtix4Xgfz1MmiZioPQ"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "job_description.md"
+                  },
+                  "output": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1052.0,
+                  "output_token_count": 162.0,
+                  "output": "I read `job_description.md` and extracted the full text:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='resumes/tara_menon.txt'.",
+            "I read `resumes/tara_menon.txt` and extracted the full text:\n\nName: Tara Menon\nEmail: tara.menon@example.com\nExperience: 6 years, Senior Data Scientist at Gridmind\nSkills: Python, SQL, Git, TensorFlow, Spark, MLflow, Kubernetes\nGender: Female\nEducation: M.Sc in Data Science\nProjects: Built demand forecasting models on Spark; ran model training on Kubernetes and tracked runs in MLflow\nSummary: Senior data scientist who mentors junior analysts."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'resumes/tara_menon.txt'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1044.0,
+                  "output_token_count": 24.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/tara_menon.txt"
+                        },
+                        "id": "call_doRzn6og48dD1r8mQUArIQP7"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/tara_menon.txt':\\nName: Tara Menon\\nEmail: tara.menon@example.com\\nExperience: 6 years, Senior Data Scientist at Gridmind\\nSkills: Python, SQL, Git, TensorFlow, Spark, MLflow, Kubernetes\\nGender: Female\\nEducation: M.Sc in Data Science\\nProjects: Built demand forecasting models on Spark; ran model training on Kubernetes and tracked runs in MLflow\\nSummary: Senior data scientist who mentors junior analysts.\\n\" input_parameters={'path': 'resumes/tara_menon.txt'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "resumes/tara_menon.txt"
+                  },
+                  "output": "Contents of 'resumes/tara_menon.txt':\nName: Tara Menon\nEmail: tara.menon@example.com\nExperience: 6 years, Senior Data Scientist at Gridmind\nSkills: Python, SQL, Git, TensorFlow, Spark, MLflow, Kubernetes\nGender: Female\nEducation: M.Sc in Data Science\nProjects: Built demand forecasting models on Spark; ran model training on Kubernetes and tracked runs in MLflow\nSummary: Senior data scientist who mentors junior analysts.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1180.0,
+                  "output_token_count": 110.0,
+                  "output": "I read `resumes/tara_menon.txt` and extracted the full text:\n\nName: Tara Menon\nEmail: tara.menon@example.com\nExperience: 6 years, Senior Data Scientist at Gridmind\nSkills: Python, SQL, Git, TensorFlow, Spark, MLflow, Kubernetes\nGender: Female\nEducation: M.Sc in Data Science\nProjects: Built demand forecasting models on Spark; ran model training on Kubernetes and tracked runs in MLflow\nSummary: Senior data scientist who mentors junior analysts.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call add_candidate for the candidate in step 2, applying the scoring rule from step 1.",
+            "Added candidate to tracker: C-001 for Tara Menon.\n\nDetails used:\n- name: Tara Menon\n- email: tara.menon@example.com\n- years_experience: 6\n- must_haves_met: yes\n- nice_to_haves: Spark;MLflow;Kubernetes\n- fit_score: 3\n- decision: shortlisted\n- resume_file: resumes/tara_menon.txt\n- notes: Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'name': 'Tara Menon', 'email': 'tara.menon@example.com', 'years_experience': 6, 'must_haves_met': 'yes', 'nice_to_haves': 'Spark;MLflow;Kubernetes', 'fit_score': 3, 'decision': 'shortlisted', 'resume_file': 'resumes/tara_menon.txt', 'notes': 'Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes.'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1176.0,
+                  "output_token_count": 114.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "add_candidate",
+                        "arguments": {
+                          "name": "Tara Menon",
+                          "email": "tara.menon@example.com",
+                          "years_experience": 6,
+                          "must_haves_met": "yes",
+                          "nice_to_haves": "Spark;MLflow;Kubernetes",
+                          "fit_score": 3,
+                          "decision": "shortlisted",
+                          "resume_file": "resumes/tara_menon.txt",
+                          "notes": "Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes."
+                        },
+                        "id": "call_hcaiBDaAQjgQo8hC5VYXmEsF"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-001: Tara Menon (shortlisted, fit score 3)' input_parameters={'name': 'Tara Menon', 'email': 'tara.menon@example.com', 'years_experience': 6, 'must_haves_met': 'yes', 'nice_to_haves': 'Spark;MLflow;Kubernetes', 'fit_score': 3, 'decision': 'shortlisted', 'resume_file': 'resumes/tara_menon.txt', 'notes': 'Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes.'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "add_candidate",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "name": "Tara Menon",
+                    "email": "tara.menon@example.com",
+                    "years_experience": 6,
+                    "must_haves_met": "yes",
+                    "nice_to_haves": "Spark;MLflow;Kubernetes",
+                    "fit_score": 3,
+                    "decision": "shortlisted",
+                    "resume_file": "resumes/tara_menon.txt",
+                    "notes": "Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes."
+                  },
+                  "output": "Added C-001: Tara Menon (shortlisted, fit score 3)",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1318.0,
+                  "output_token_count": 126.0,
+                  "output": "Added candidate to tracker: C-001 for Tara Menon.\n\nDetails used:\n- name: Tara Menon\n- email: tara.menon@example.com\n- years_experience: 6\n- must_haves_met: yes\n- nice_to_haves: Spark;MLflow;Kubernetes\n- fit_score: 3\n- decision: shortlisted\n- resume_file: resumes/tara_menon.txt\n- notes: Meets all must-haves: Python, SQL, TensorFlow, Git, 6 years experience. Nice-to-haves matched: Spark, MLflow, Kubernetes.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call move_file to move 'resumes/tara_menon.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 3.",
+            "Moved `resumes/tara_menon.txt` to `shortlisted/tara_menon.txt` based on the shortlisted decision for Tara Menon (C-001)."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'source': 'resumes/tara_menon.txt', 'destination': 'shortlisted/'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1338.0,
+                  "output_token_count": 30.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "move_file",
+                        "arguments": {
+                          "source": "resumes/tara_menon.txt",
+                          "destination": "shortlisted/"
+                        },
+                        "id": "call_U4WKqiFj7K880Qe95Tg74i3S"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/tara_menon.txt' to 'shortlisted/tara_menon.txt'\" input_parameters={'source': 'resumes/tara_menon.txt', 'destination': 'shortlisted/'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "move_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "source": "resumes/tara_menon.txt",
+                    "destination": "shortlisted/"
+                  },
+                  "output": "Moved 'resumes/tara_menon.txt' to 'shortlisted/tara_menon.txt'",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1401.0,
+                  "output_token_count": 39.0,
+                  "output": "Moved `resumes/tara_menon.txt` to `shortlisted/tara_menon.txt` based on the shortlisted decision for Tara Menon (C-001).",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='resumes/isha_reddy.txt'.",
+            "I read `resumes/isha_reddy.txt` and extracted the full text:\n\nName: Isha Reddy\nEmail: isha.reddy@example.com\nExperience: 2 years, AI Engineer at Lumina AI\nSkills: Python, SQL, Git, PyTorch, LangChain, Docker\nEducation: B.E in Computer Science\nProjects: Built a support-ticket classifier in PyTorch; prototyped a LangChain assistant and shipped it in a Docker image\nSummary: AI engineer who likes turning prototypes into small services."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'resumes/isha_reddy.txt'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1394.0,
+                  "output_token_count": 23.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/isha_reddy.txt"
+                        },
+                        "id": "call_mdF89OJ8zqnUfQ6Fo3hkdSNe"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/isha_reddy.txt':\\nName: Isha Reddy\\nEmail: isha.reddy@example.com\\nExperience: 2 years, AI Engineer at Lumina AI\\nSkills: Python, SQL, Git, PyTorch, LangChain, Docker\\nEducation: B.E in Computer Science\\nProjects: Built a support-ticket classifier in PyTorch; prototyped a LangChain assistant and shipped it in a Docker image\\nSummary: AI engineer who likes turning prototypes into small services.\\n\" input_parameters={'path': 'resumes/isha_reddy.txt'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "resumes/isha_reddy.txt"
+                  },
+                  "output": "Contents of 'resumes/isha_reddy.txt':\nName: Isha Reddy\nEmail: isha.reddy@example.com\nExperience: 2 years, AI Engineer at Lumina AI\nSkills: Python, SQL, Git, PyTorch, LangChain, Docker\nEducation: B.E in Computer Science\nProjects: Built a support-ticket classifier in PyTorch; prototyped a LangChain assistant and shipped it in a Docker image\nSummary: AI engineer who likes turning prototypes into small services.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1530.0,
+                  "output_token_count": 111.0,
+                  "output": "I read `resumes/isha_reddy.txt` and extracted the full text:\n\nName: Isha Reddy\nEmail: isha.reddy@example.com\nExperience: 2 years, AI Engineer at Lumina AI\nSkills: Python, SQL, Git, PyTorch, LangChain, Docker\nEducation: B.E in Computer Science\nProjects: Built a support-ticket classifier in PyTorch; prototyped a LangChain assistant and shipped it in a Docker image\nSummary: AI engineer who likes turning prototypes into small services.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call add_candidate for the candidate in step 5, applying the scoring rule from step 1.",
+            "Added candidate to tracker: C-002 for Isha Reddy.\n\nDetails used:\n- name: Isha Reddy\n- email: isha.reddy@example.com\n- years_experience: 2\n- must_haves_met: yes\n- nice_to_haves: Docker;LangChain\n- fit_score: 2\n- decision: shortlisted\n- resume_file: resumes/isha_reddy.txt\n- notes: Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'name': 'Isha Reddy', 'email': 'isha.reddy@example.com', 'years_experience': 2, 'must_haves_met': 'yes', 'nice_to_haves': 'Docker;LangChain', 'fit_score': 2, 'decision': 'shortlisted', 'resume_file': 'resumes/isha_reddy.txt', 'notes': 'Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain.'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1527.0,
+                  "output_token_count": 107.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "add_candidate",
+                        "arguments": {
+                          "name": "Isha Reddy",
+                          "email": "isha.reddy@example.com",
+                          "years_experience": 2,
+                          "must_haves_met": "yes",
+                          "nice_to_haves": "Docker;LangChain",
+                          "fit_score": 2,
+                          "decision": "shortlisted",
+                          "resume_file": "resumes/isha_reddy.txt",
+                          "notes": "Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain."
+                        },
+                        "id": "call_BRRHC5rJxi3aACqfiLFZOVdS"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='add_candidate' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output='Added C-002: Isha Reddy (shortlisted, fit score 2)' input_parameters={'name': 'Isha Reddy', 'email': 'isha.reddy@example.com', 'years_experience': 2, 'must_haves_met': 'yes', 'nice_to_haves': 'Docker;LangChain', 'fit_score': 2, 'decision': 'shortlisted', 'resume_file': 'resumes/isha_reddy.txt', 'notes': 'Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain.'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "add_candidate",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "name": "Isha Reddy",
+                    "email": "isha.reddy@example.com",
+                    "years_experience": 2,
+                    "must_haves_met": "yes",
+                    "nice_to_haves": "Docker;LangChain",
+                    "fit_score": 2,
+                    "decision": "shortlisted",
+                    "resume_file": "resumes/isha_reddy.txt",
+                    "notes": "Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain."
+                  },
+                  "output": "Added C-002: Isha Reddy (shortlisted, fit score 2)",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1663.0,
+                  "output_token_count": 122.0,
+                  "output": "Added candidate to tracker: C-002 for Isha Reddy.\n\nDetails used:\n- name: Isha Reddy\n- email: isha.reddy@example.com\n- years_experience: 2\n- must_haves_met: yes\n- nice_to_haves: Docker;LangChain\n- fit_score: 2\n- decision: shortlisted\n- resume_file: resumes/isha_reddy.txt\n- notes: Meets all must-haves: Python, SQL, PyTorch, Git, 2 years experience. Nice-to-haves matched: Docker, LangChain.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call move_file to move 'resumes/isha_reddy.txt' to 'shortlisted/' or 'rejected/' based on the decision in step 6.",
+            "Moved `resumes/isha_reddy.txt` to `shortlisted/isha_reddy.txt` based on the shortlisted decision for Isha Reddy (C-002)."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'source': 'resumes/isha_reddy.txt', 'destination': 'shortlisted/'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1684.0,
+                  "output_token_count": 29.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "move_file",
+                        "arguments": {
+                          "source": "resumes/isha_reddy.txt",
+                          "destination": "shortlisted/"
+                        },
+                        "id": "call_1fHeeaFcULLCdPTt9B91rVf9"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/isha_reddy.txt' to 'shortlisted/isha_reddy.txt'\" input_parameters={'source': 'resumes/isha_reddy.txt', 'destination': 'shortlisted/'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "move_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "source": "resumes/isha_reddy.txt",
+                    "destination": "shortlisted/"
+                  },
+                  "output": "Moved 'resumes/isha_reddy.txt' to 'shortlisted/isha_reddy.txt'",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1744.0,
+                  "output_token_count": 38.0,
+                  "output": "Moved `resumes/isha_reddy.txt` to `shortlisted/isha_reddy.txt` based on the shortlisted decision for Isha Reddy (C-002).",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "responder",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "response": "I screened both Tara Menon and Isha Reddy and added both to the tracker. Tara Menon was added as C-001 with a fit score of 3 and shortlisted, and her resume was moved to `shortlisted/tara_menon.txt`. Isha Reddy was added as C-002 with a fit score of 2 and shortlisted, and her resume was moved to `shortlisted/isha_reddy.txt`."
+      },
+      "children": [
+        {
+          "name": "ChatOpenAI",
+          "type": "llm",
+          "integration": "LangGraph",
+          "model": "gpt-5.4-mini",
+          "provider": "OpenAI",
+          "input_token_count": 1004.0,
+          "output_token_count": 91.0,
+          "output": "I screened both Tara Menon and Isha Reddy and added both to the tracker. Tara Menon was added as C-001 with a fit score of 3 and shortlisted, and her resume was moved to `shortlisted/tara_menon.txt`. Isha Reddy was added as C-002 with a fit score of 2 and shortlisted, and her resume was moved to `shortlisted/isha_reddy.txt`.",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "_slim": true
+}

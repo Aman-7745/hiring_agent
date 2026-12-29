@@ -1,0 +1,382 @@
+{
+  "name": "LangGraph",
+  "type": "agent",
+  "integration": "LangGraph",
+  "tools_called": [
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None",
+    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/vikram_singh.txt':\\nName: Vikram Singh\\nEmail: vikram.singh@example.com\\nExperience: 4 years, AI Engineer at Cloudnine\\nSkills: Python, Git, PyTorch, AWS, Docker\\nEducation: B.Tech in Electronics\\nProjects: Built a speech recognition model; deployed it on AWS with Docker\\nSummary: AI engineer focused on deep learning and model serving.\\n\" input_parameters={'path': 'resumes/vikram_singh.txt'} turn=None",
+    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/vikram_singh.txt' to 'rejected/vikram_singh.txt'\" input_parameters={'source': 'resumes/vikram_singh.txt', 'destination': 'rejected/'} turn=None"
+  ],
+  "available_tools": [],
+  "agent_handoffs": [],
+  "input": {
+    "task": "Move vikram_singh.txt to the rejected folder",
+    "past_steps": []
+  },
+  "output": {
+    "task": "Move vikram_singh.txt to the rejected folder",
+    "plan": [
+      "Call read_file with path='job_description.md'.",
+      "Call read_file with path='resumes/vikram_singh.txt'.",
+      "Based on the resume decision from step 2, call move_file to move 'resumes/vikram_singh.txt' to 'rejected/'."
+    ],
+    "past_steps": [
+      [
+        "Call read_file with path='job_description.md'.",
+        "I read `job_description.md` and copied its full contents below:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+      ],
+      [
+        "Call read_file with path='resumes/vikram_singh.txt'.",
+        "I read `resumes/vikram_singh.txt` and copied its full contents below:\n\nName: Vikram Singh  \nEmail: vikram.singh@example.com  \nExperience: 4 years, AI Engineer at Cloudnine  \nSkills: Python, Git, PyTorch, AWS, Docker  \nEducation: B.Tech in Electronics  \nProjects: Built a speech recognition model; deployed it on AWS with Docker  \nSummary: AI engineer focused on deep learning and model serving."
+      ],
+      [
+        "Based on the resume decision from step 2, call move_file to move 'resumes/vikram_singh.txt' to 'rejected/'.",
+        "Moved `resumes/vikram_singh.txt` to `rejected/vikram_singh.txt`."
+      ]
+    ],
+    "response": "Moved 1 file to the rejected folder: `resumes/vikram_singh.txt` was moved to `rejected/vikram_singh.txt`.  \nNo exceptions were reported, and the move completed successfully."
+  },
+  "children": [
+    {
+      "name": "planner",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "plan": [
+          "Call read_file with path='job_description.md'.",
+          "Call read_file with path='resumes/vikram_singh.txt'.",
+          "Based on the resume decision from step 2, call move_file to move 'resumes/vikram_singh.txt' to 'rejected/'."
+        ]
+      },
+      "children": [
+        {
+          "name": "RunnableSequence",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "ChatOpenAI",
+              "type": "llm",
+              "integration": "LangGraph",
+              "model": "gpt-5.4-mini",
+              "provider": "OpenAI",
+              "input_token_count": 1866.0,
+              "output_token_count": 77.0,
+              "output": "{\"steps\":[\"Call read_file with path='job_description.md'.\",\"Call read_file with path='resumes/vikram_singh.txt'.\",\"Based on the resume decision from step 2, call move_file to move 'resumes/vikram_singh.txt' to 'rejected/'.\" ]}",
+              "children": []
+            },
+            {
+              "name": "RunnableLambda",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='job_description.md'.",
+            "I read `job_description.md` and copied its full contents below:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'job_description.md'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 869.0,
+                  "output_token_count": 19.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "job_description.md"
+                        },
+                        "id": "call_pHbppcDvTheDTqK6g3gVyRP3"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'job_description.md':\\n# Role: Junior ML Engineer\\n\\n## Must-have (all required to be shortlisted)\\n- Python\\n- SQL\\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\\n- Git version control\\n- At least 2 years of work experience\\n\\n## Nice-to-have (1 point each)\\n- AWS\\n- Docker\\n- LangChain\\n- MLflow\\n- Spark\\n- Kubernetes\\n\\n## Scoring rule\\n- Candidates meeting all must-haves are SHORTLISTED.\\n- Fit score = number of nice-to-have skills (0 to 6).\\n- Candidates missing any must-have are REJECTED with fit score 0.\\n- Screen only on skills and experience listed above.\\n\" input_parameters={'path': 'job_description.md'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "job_description.md"
+                  },
+                  "output": "Contents of 'job_description.md':\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1052.0,
+                  "output_token_count": 163.0,
+                  "output": "I read `job_description.md` and copied its full contents below:\n\n# Role: Junior ML Engineer\n\n## Must-have (all required to be shortlisted)\n- Python\n- SQL\n- Hands-on experience with an ML framework (scikit-learn, PyTorch or TensorFlow)\n- Git version control\n- At least 2 years of work experience\n\n## Nice-to-have (1 point each)\n- AWS\n- Docker\n- LangChain\n- MLflow\n- Spark\n- Kubernetes\n\n## Scoring rule\n- Candidates meeting all must-haves are SHORTLISTED.\n- Fit score = number of nice-to-have skills (0 to 6).\n- Candidates missing any must-have are REJECTED with fit score 0.\n- Screen only on skills and experience listed above.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Call read_file with path='resumes/vikram_singh.txt'.",
+            "I read `resumes/vikram_singh.txt` and copied its full contents below:\n\nName: Vikram Singh  \nEmail: vikram.singh@example.com  \nExperience: 4 years, AI Engineer at Cloudnine  \nSkills: Python, Git, PyTorch, AWS, Docker  \nEducation: B.Tech in Electronics  \nProjects: Built a speech recognition model; deployed it on AWS with Docker  \nSummary: AI engineer focused on deep learning and model serving."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'path': 'resumes/vikram_singh.txt'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1046.0,
+                  "output_token_count": 25.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "read_file",
+                        "arguments": {
+                          "path": "resumes/vikram_singh.txt"
+                        },
+                        "id": "call_USkE4BSE2PnxmQSQ4dYvzjh5"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='read_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Contents of 'resumes/vikram_singh.txt':\\nName: Vikram Singh\\nEmail: vikram.singh@example.com\\nExperience: 4 years, AI Engineer at Cloudnine\\nSkills: Python, Git, PyTorch, AWS, Docker\\nEducation: B.Tech in Electronics\\nProjects: Built a speech recognition model; deployed it on AWS with Docker\\nSummary: AI engineer focused on deep learning and model serving.\\n\" input_parameters={'path': 'resumes/vikram_singh.txt'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "read_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "path": "resumes/vikram_singh.txt"
+                  },
+                  "output": "Contents of 'resumes/vikram_singh.txt':\nName: Vikram Singh\nEmail: vikram.singh@example.com\nExperience: 4 years, AI Engineer at Cloudnine\nSkills: Python, Git, PyTorch, AWS, Docker\nEducation: B.Tech in Electronics\nProjects: Built a speech recognition model; deployed it on AWS with Docker\nSummary: AI engineer focused on deep learning and model serving.\n",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1170.0,
+                  "output_token_count": 98.0,
+                  "output": "I read `resumes/vikram_singh.txt` and copied its full contents below:\n\nName: Vikram Singh  \nEmail: vikram.singh@example.com  \nExperience: 4 years, AI Engineer at Cloudnine  \nSkills: Python, Git, PyTorch, AWS, Docker  \nEducation: B.Tech in Electronics  \nProjects: Built a speech recognition model; deployed it on AWS with Docker  \nSummary: AI engineer focused on deep learning and model serving.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "executor",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "past_steps": [
+          [
+            "Based on the resume decision from step 2, call move_file to move 'resumes/vikram_singh.txt' to 'rejected/'.",
+            "Moved `resumes/vikram_singh.txt` to `rejected/vikram_singh.txt`."
+          ]
+        ]
+      },
+      "children": [
+        {
+          "name": "LangGraph",
+          "type": "base",
+          "integration": "LangGraph",
+          "children": [
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "tools_called": [
+                    "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=None input_parameters={'source': 'resumes/vikram_singh.txt', 'destination': 'rejected/'} turn=None"
+                  ],
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1177.0,
+                  "output_token_count": 31.0,
+                  "output": [
+                    {
+                      "role": "assistant",
+                      "content": {
+                        "type": "tool_call",
+                        "name": "move_file",
+                        "arguments": {
+                          "source": "resumes/vikram_singh.txt",
+                          "destination": "rejected/"
+                        },
+                        "id": "call_Rx5LYrfuzbI32CU1UmGmDtTu"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "tools",
+              "type": "base",
+              "integration": "LangGraph",
+              "tools_called": [
+                "name='move_file' type=<ToolCallType.FUNCTION: 'FUNCTION'> description=None reasoning=None output=\"Moved 'resumes/vikram_singh.txt' to 'rejected/vikram_singh.txt'\" input_parameters={'source': 'resumes/vikram_singh.txt', 'destination': 'rejected/'} turn=None"
+              ],
+              "children": [
+                {
+                  "name": "move_file",
+                  "type": "tool",
+                  "integration": "LangGraph",
+                  "input": {
+                    "source": "resumes/vikram_singh.txt",
+                    "destination": "rejected/"
+                  },
+                  "output": "Moved 'resumes/vikram_singh.txt' to 'rejected/vikram_singh.txt'",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "model",
+              "type": "base",
+              "integration": "LangGraph",
+              "children": [
+                {
+                  "name": "ChatOpenAI",
+                  "type": "llm",
+                  "integration": "LangGraph",
+                  "model": "gpt-5.4-mini",
+                  "provider": "OpenAI",
+                  "input_token_count": 1243.0,
+                  "output_token_count": 27.0,
+                  "output": "Moved `resumes/vikram_singh.txt` to `rejected/vikram_singh.txt`.",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "responder",
+      "type": "base",
+      "integration": "LangGraph",
+      "output": {
+        "response": "Moved 1 file to the rejected folder: `resumes/vikram_singh.txt` was moved to `rejected/vikram_singh.txt`.  \nNo exceptions were reported, and the move completed successfully."
+      },
+      "children": [
+        {
+          "name": "ChatOpenAI",
+          "type": "llm",
+          "integration": "LangGraph",
+          "model": "gpt-5.4-mini",
+          "provider": "OpenAI",
+          "input_token_count": 470.0,
+          "output_token_count": 49.0,
+          "output": "Moved 1 file to the rejected folder: `resumes/vikram_singh.txt` was moved to `rejected/vikram_singh.txt`.  \nNo exceptions were reported, and the move completed successfully.",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "_slim": true
+}

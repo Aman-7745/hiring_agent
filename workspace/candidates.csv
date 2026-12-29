@@ -1,2 +1,3 @@
 candidate_id,name,email,years_experience,must_haves_met,nice_to_haves,fit_score,decision,resume_file,notes
-C-001,Ananya Rao,ananya.rao@example.com,3,yes,AWS,1,shortlisted,resumes/ananya_rao.txt,"Meets all must-haves: Python, SQL, scikit-learn, Git, and 3 years experience. Nice-to-have matched: AWS."
+C-001,Vikram Singh,vikram.singh@example.com,4,no,AWS;Docker,0,rejected,resumes/vikram_singh.txt,Missing SQL and an ML framework listed in must-haves.
+C-002,Karan Shah,,2,yes,,0,shortlisted,resumes/karan_shah.txt,No email provided.
